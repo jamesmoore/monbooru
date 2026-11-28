@@ -2099,8 +2099,6 @@ details[open] > .relations-card-summary::before { content: "▼"; }
   height: 100%;
   max-height: 80vh;
   object-fit: contain;
-  transform-origin: 0 0;
-  will-change: transform;
   pointer-events: none;
   transform-origin: 0 0;
 }
