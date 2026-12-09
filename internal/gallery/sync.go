@@ -211,7 +211,6 @@ func Sync(ctx context.Context, h Handle, maxFileSizeMB int, naming Naming, progr
 	return result, nil
 }
 
-
 // nameIngested runs before the missing sweep and adds each new path to
 // foundPaths, or the sweep would flag every renamed file gone.
 func nameIngested(ctx context.Context, database *db.DB, bound *Boundary, naming Naming, ids []int64, foundPaths map[string]struct{}) {
