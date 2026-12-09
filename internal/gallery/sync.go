@@ -1,6 +1,7 @@
 package gallery
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"fmt"
@@ -114,7 +115,6 @@ func Sync(ctx context.Context, h Handle, maxFileSizeMB int, naming Naming, progr
 	if err != nil {
 		return result, err
 	}
-	sortSyncFilesOldestFirst(found)
 
 	total := len(found)
 	progress(0, total, "Phase 2: reconciling...")
@@ -142,7 +142,10 @@ func Sync(ctx context.Context, h Handle, maxFileSizeMB int, naming Naming, progr
 		case cb && !ca:
 			return 1
 		}
-		return 0
+		if n := cmp.Compare(a.mtimeNano, b.mtimeNano); n != 0 {
+			return n
+		}
+		return cmp.Compare(a.path, b.path)
 	})
 
 	var ingested []int64
@@ -206,18 +209,6 @@ func Sync(ctx context.Context, h Handle, maxFileSizeMB int, naming Naming, progr
 		result.Added, result.Removed, result.Moved, result.Duplicates))
 
 	return result, nil
-}
-
-// sortSyncFilesOldestFirst makes reconciliation and ingestion chronological.
-// Paths break ties so filesystems with coarse timestamp resolution still
-// produce a stable order.
-func sortSyncFilesOldestFirst(files []syncFileInfo) {
-	slices.SortFunc(files, func(a, b syncFileInfo) int {
-		if n := cmp.Compare(a.mtimeNano, b.mtimeNano); n != 0 {
-			return n
-		}
-		return cmp.Compare(a.path, b.path)
-	})
 }
 
 // nameIngested runs before the missing sweep and adds each new path to
