@@ -1,6 +1,7 @@
 package files
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"fmt"
@@ -136,7 +137,10 @@ func Sync(ctx context.Context, h Handle, maxFileSizeMB int, naming Naming, progr
 		case cb && !ca:
 			return 1
 		}
-		return 0
+		if n := cmp.Compare(a.mtimeNano, b.mtimeNano); n != 0 {
+			return n
+		}
+		return cmp.Compare(a.path, b.path)
 	})
 
 	var ingested []int64
